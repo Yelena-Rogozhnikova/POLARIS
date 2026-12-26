@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071522">
+<title>POLARIS — Arctic Adventure</title>
+<style>
+:root{--navy:#071522;--panel:#102633;--gold:#e8b85e;--cream:#f6dfaa;--muted:#9aabb1;--pink:#d99acb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#050d15;color:var(--cream);font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+body{display:grid;place-items:center}.shell{width:min(100vw,1100px);height:min(100vh,720px);background:var(--navy);border:2px solid #987342;display:flex;flex-direction:column;box-shadow:0 0 35px #000}
+header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #6e5939;gap:10px}
+.logo{font-weight:1000;letter-spacing:.2em;font-size:clamp(18px,3vw,28px);color:var(--gold)}.sub{font-size:10px;letter-spacing:.22em;color:var(--muted)}
+.hud{display:flex;gap:16px;align-items:center;font-size:12px;flex-wrap:wrap;justify-content:flex-end}
+main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:10px;gap:8px}
+.stats{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--cream);gap:8px}.progress{height:9px;border:1px solid #8c754c;background:#14232b;border-radius:8px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#ad7b36,#f5d27f)}
+#game{width:100%;flex:1;min-height:0;display:block;border:2px solid #b28a4d;border-radius:10px;background:#102936;image-rendering:pixelated;touch-action:none}
+.caption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;min-height:16px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;user-select:none}
+.pad{display:flex;gap:8px}.ctrl{border:2px solid var(--gold);background:#172c37;color:var(--cream);border-radius:13px;min-width:66px;height:56px;font-size:24px;font-weight:bold;touch-action:none}.jump{border-color:var(--pink);background:#583f60;min-width:120px;font-size:15px}
+button{font:inherit;cursor:pointer}.small{padding:7px 10px;border:1px solid #96784a;background:#142a35;color:var(--cream);border-radius:8px;font-size:11px}
+.overlay{position:absolute;inset:10px;background:#06121eeF;display:grid;place-items:center;padding:18px;z-index:3}
+.card{width:min(540px,100%);border:2px solid var(--gold);border-radius:14px;padding:clamp(18px,4vw,32px);background:linear-gradient(145deg,#18303b,#0a1924);text-align:center;box-shadow:0 10px 40px #0009}
+.card h1{margin:0 0 8px;color:var(--gold);letter-spacing:.18em;font-size:clamp(27px,6vw,44px)}.card h2{color:var(--cream);margin:4px 0 12px}.card p{color:#bdc9c7;line-height:1.6;font-size:13px}
+input{width:min(260px,100%);padding:13px;background:#07131d;color:white;border:1px solid var(--gold);border-radius:7px;text-align:center;letter-spacing:.18em;font-weight:bold;font-size:16px}
+.primary{display:block;width:100%;margin-top:12px;padding:14px;background:var(--gold);border:0;border-radius:8px;color:#17212a;font-weight:1000;letter-spacing:.1em}
+.menuBtns{display:grid;gap:9px;margin-top:16px}.hidden{display:none!important}.tiny{font-size:10px!important;color:#80949b!important}
+@media(orientation:portrait){.shell{width:100vw;height:100vh;border:0}header{padding:7px 10px}.sub{display:none}.hud{gap:8px;font-size:10px}main{padding:7px}.ctrl{height:50px;min-width:60px}.jump{min-width:110px}.caption{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="logo">✦ POLARIS</div><div class="sub">AN ARCTIC SHIPBOARD ADVENTURE</div></div><div class="hud"><span id="levelTag">LEVEL 1 / 4</span><span>❄ <b id="flowers">0</b></span><span>♥ <b id="hearts">3</b></span><button class="small" id="sound">SOUND ON</button></div></header>
+<main>
+<div class="stats"><span id="route">ANA'S ROUTE</span><span id="timer">TIME 00:00</span><span id="best">FROST FLOWERS 0/12</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<canvas id="game" width="960" height="440" aria-label="Polaris platform game"></canvas>
+<div class="caption"><span id="hint">Explore the ship and collect Frost Flowers.</span><span id="playing">PLAYING: ANA</span></div>
+<div class="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><button class="ctrl jump" id="jump">JUMP ▲</button></div>
+<div class="overlay" id="overlay"><div class="card" id="login">
+<h1>POLARIS</h1><h2>WELCOME ABOARD</h2><p>A four-level pixel adventure across the research vessel and the Arctic shore.</p>
+<p class="tiny">A FAN-MADE ADVENTURE · INSPIRED BY ICEBREAKER™ — CREATED BY JEN.</p>
+<p>ENTER ACCESS PASSWORD</p><input id="pass" type="password" placeholder="PASSWORD" autocomplete="off"><button class="primary" id="enter">ENTER THE GAME</button><p class="tiny">ACCESS CODE REQUIRED</p>
+</div><div class="card hidden" id="menu"><h1>POLARIS</h1><h2>THE FROST FLOWER EXPEDITION</h2><p>Four stages. One Arctic mission. Collect the glowing Frost Flowers, dodge shipboard hazards, and watch out for Ben.</p><div class="menuBtns"><button class="primary" id="start">START ADVENTURE</button><button class="small" id="how">HOW TO PLAY</button></div><p class="tiny">TURN YOUR PHONE SIDEWAYS FOR THE BEST EXPERIENCE</p>
+<p class="tiny">POLARIS · FAN-MADE PROJECT · ICEBREAKER™ CREATED BY JEN</p></div>
+<div class="card hidden" id="dialog"><h1 id="dialogTitle">LEVEL COMPLETE</h1><p id="dialogText"></p><button class="primary" id="continue">CONTINUE</button></div></div>
+</main>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d');
+const levels=[
+{name:"THE BRIDGE CORRIDOR",who:"ANA",scene:"corridor",hint:"Run through the ship's passageways. Watch for rolling tool cases.",goal:"Ana reaches the bridge and finds the next clue.",hazards:["tool case","open hatch","cable"]},
+{name:"THE CABIN PASSAGES",who:"NOÉMIE",scene:"cabins",hint:"Follow the long corridor past cabin doors and avoid laundry carts.",goal:"Noémie finds a message waiting outside the crew cabins.",hazards:["laundry cart","wet floor","loose crate"]},
+{name:"ARCTIC PIER",who:"ANA",scene:"pier",hint:"Cross the icy pier. Leap over ice gaps and drifting snow.",goal:"Ana reaches the shore station and signals the ship.",hazards:["ice gap","snow drift","frozen crate"]},
+{name:"THE UPPER DECK",who:"NOÉMIE",scene:"deck",hint:"The final run is on deck. Dodge ropes, winches and Ben.",goal:"Noémie makes it back aboard. Ana is waiting.",hazards:["mooring rope","winch","Ben"]}
+];
+let level=0,player={x:90,y:0,vx:0,vy:0,w:32,h:52,on:false},objects=[],flowers=0,hearts=3,done=false,started=false,muted=false,seconds=0,last=0,keys={left:false,right:false},totalFlowers=0;
+const ground=365;
+function makeLevel(){let L=levels[level];objects=[];for(let i=0;i<12;i++){let x=260+i*235+Math.random()*55;objects.push({type:'flower',x,y:235-(i%3)*42,taken:false})}
+for(let i=0;i<7;i++){let x=440+i*370;objects.push({type:'hazard',x,y:ground-34,w:38+(i%2)*12,h:34,kind:L.hazards[i%L.hazards.length],hit:false})}
+player.x=70;player.y=ground-player.h;player.vx=0;player.vy=0;done=false;started=true;updateHud();}
+function updateHud(){$('levelTag').textContent=`LEVEL ${level+1} / 4`;$('route').textContent=levels[level].who+"'S ROUTE";$('playing').textContent='PLAYING: '+levels[level].who;$('hint').textContent=levels[level].hint;$('flowers').textContent=totalFlowers;$('hearts').textContent=hearts;$('best').textContent=`FROST FLOWERS ${flowers}/12`;$('bar').style.width=(flowers/12*100)+'%';}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function drawBackground(){let L=levels[level];let g=ctx.createLinearGradient(0,0,0,440);g.addColorStop(0,L.scene==='pier'?'#526f88':'#183b4a');g.addColorStop(1,'#0a1b27');ctx.fillStyle=g;ctx.fillRect(0,0,960,440);
+if(L.scene==='pier'){for(let i=0;i<7;i++){rect(i*160,170+(i%2)*15,110,90,'#9bb9c2');rect(i*160,160+(i%2)*15,110,10,'#d7e2df')}rect(0,340,960,100,'#52717b');for(let i=0;i<12;i++){rect(i*95,345,8,95,'#b58b59')}}
+else {rect(0,0,960,70,'#102b38');for(let i=0;i<9;i++){let x=i*120+25;rect(x,95,78,145,'#244956');rect(x+8,105,62,85,'#8ab2b5');rect(x+8,197,62,7,'#b58b59');if(L.scene==='cabins'){ctx.fillStyle='#d6b16b';ctx.fillRect(x+18,270,42,55);ctx.fillStyle='#122630';ctx.fillRect(x+23,275,32,45)}}}
+rect(0,ground,960,75,L.scene==='pier'?'#90724e':'#30454b');rect(0,ground,960,7,'#d1b276');
+for(let i=0;i<960;i+=80){rect(i,ground+22,55,3,'#52656a')}
+}
+function drawCharacter(x,y,name,color){ // deliberately stylized original pixel crew sprite
+rect(x+8,y+4,17,14,'#e7b88b');rect(x+6,y+1,21,7,color);rect(x+5,y+17,23,19,color);rect(x+4,y+35,10,16,'#17212b');rect(x+19,y+35,10,16,'#17212b');rect(x+2,y+49,13,4,'#080e14');rect(x+18,y+49,14,4,'#080e14');rect(x+1,y+20,6,18,'#e7b88b');rect(x+27,y+20,6,18,'#e7b88b');ctx.fillStyle='#15232a';ctx.font='bold 10px monospace';ctx.fillText(name,x-4,y-8);}
+function draw(){drawBackground();ctx.save();ctx.translate(-Math.max(0,player.x-300),0);
+for(const o of objects){if(o.type==='flower'&&!o.taken){ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle='#9ee9ff';ctx.shadowColor='#7bdcff';ctx.shadowBlur=16;ctx.beginPath();for(let j=0;j<6;j++){ctx.rotate(Math.PI/3);ctx.ellipse(0,-9,5,10,0,0,Math.PI*2)}ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff1a8';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();}
+if(o.type==='hazard'){rect(o.x,o.y,o.w,o.h,o.kind==='Ben'?'#17222b':'#8b765e');rect(o.x+4,o.y+4,o.w-8,5,'#c4a16a');if(o.kind==='Ben')drawCharacter(o.x,o.y-52,'BEN','#172c48');}}
+drawCharacter(player.x,player.y,levels[level].who,level%2?'#1e3656':'#253c55');
+ctx.restore();
+if(level===3){ctx.fillStyle='#f7dfaa';ctx.font='bold 17px monospace';ctx.fillText('RETURN TO THE POLARIS',650,52)}
+}
+function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){if(!started||done)return;seconds+=dt;$('timer').textContent='TIME '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+player.vx=(keys.right?4.2:0)-(keys.left?4.2:0);player.x=Math.max(0,Math.min(9000,player.x+player.vx));player.vy+=.55;player.y+=player.vy;if(player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;player.on=true}else player.on=false;
+for(const o of objects){if(o.type==='flower'&&!o.taken&&Math.abs((player.x+16)-o.x)<28&&Math.abs((player.y+22)-o.y)<35){o.taken=true;flowers++;totalFlowers++;$('flowers').textContent=totalFlowers;$('best').textContent=`FROST FLOWERS ${flowers}/12`;$('bar').style.width=(flowers/12*100)+'%';}
+if(o.type==='hazard'&&!o.hit&&collide(player,{x:o.x,y:o.y-10,w:o.w,h:o.h+10})){o.hit=true;hearts--; $('hearts').textContent=hearts;player.x=Math.max(0,player.x-100);if(hearts<=0){hearts=3;player.x=0;$('hearts').textContent=hearts;showDialog('TRY AGAIN','The crew helped you back up. Your hearts have been restored.');return;}}}
+if(player.x>objects.filter(o=>o.type==='hazard').slice(-1)[0].x+230){completeLevel();}
+}
+function showDialog(title,text){done=true;$('dialogTitle').textContent=title;$('dialogText').textContent=text;$('dialog').classList.remove('hidden');$('login').classList.add('hidden');$('menu').classList.add('hidden');$('overlay').classList.remove('hidden')}
+function completeLevel(){if(level===3){showDialog('TWO HEARTS. ONE JOURNEY.','Noémie steps onto the deck. Ana runs to meet her. They hold each other close as a little heart appears above them. The Polaris expedition is complete. ❤️');$('continue').textContent='PLAY AGAIN';return}showDialog('LEVEL COMPLETE',levels[level].goal+' Emily is waiting with the next update.');$('continue').textContent='NEXT LEVEL';}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function jump(){if(player.on&&started&&!done){player.vy=-12.5;player.on=false}}
+function bindHold(id,key){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+bindHold('left','left');bindHold('right','right');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp')jump()});document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+$('enter').onclick=()=>{if($('pass').value.trim().toUpperCase()==='ICEBREAKER'){$('login').classList.add('hidden');$('menu').classList.remove('hidden');$('pass').value=''}else{$('pass').value='';$('pass').placeholder='TRY AGAIN'}};
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+$('start').onclick=()=>{$('overlay').classList.add('hidden');level=0;flowers=0;totalFlowers=0;hearts=3;seconds=0;makeLevel()};
+$('how').onclick=()=>{$('dialogTitle').textContent='HOW TO PLAY';$('dialogText').textContent='Use the left and right controls to run. Tap JUMP to leap over obstacles. Collect the glowing Frost Flowers. Avoid hazards and Ben. On a computer, use the arrow keys or A/D and Space.';$('dialog').classList.remove('hidden')};
+$('continue').onclick=()=>{if(level===3){level=0;flowers=0;totalFlowers=0;hearts=3;seconds=0;$('continue').textContent='NEXT LEVEL';makeLevel();$('dialog').classList.add('hidden');$('overlay').classList.add('hidden');return}level++;flowers=0;makeLevel();$('dialog').classList.add('hidden');$('overlay').classList.add('hidden')};
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'SOUND OFF':'SOUND ON'};
+$('overlay').classList.remove('hidden');requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
